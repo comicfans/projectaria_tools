@@ -26,7 +26,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: 3.11
+          python-version: 3.13
       - name: Upgrade pip and python packages
         run: |
           python -m pip install --upgrade pip
@@ -36,12 +36,12 @@ jobs:
         run: |
             # Update & upgrade package lists
             sudo apt-get update -y
-            sudo apt-get upgrade
+            sudo apt-get upgrade -y
             # Deal with Github CI limitation
             # https://github.com/actions/runner-images/issues/6399#issuecomment-1285011525
             sudo apt install -y libunwind-dev
             # Generic dependencies
-            sudo apt-get install cmake libopenblas-dev
+            sudo apt-get install cmake libopenblas-dev -y
             # Install VRS dependencies
             sudo apt-get install -o Acquire::Retries=5 \
               libgtest-dev libgmock-dev \
@@ -52,9 +52,9 @@ jobs:
               libboost-filesystem-dev \
               libboost-iostreams-dev \
               libboost-system-dev \
-              libopus-dev
+              libopus-dev -y
             # Clean APT cache
-            sudo apt-get clean
+            sudo apt-get clean -y
 
             # Install ffmpeg dependency lib
             ./build_third_party_libs/build_ffmpeg_linuxunix.sh
@@ -80,30 +80,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-13, macos-14, ubuntu-22.04] # macos-14 is macSilicon
-        python-version: ["3.10", "3.11", "3.12"]
+        os: [ubuntu-22.04]
+        python-version: ["3.13"]
         # Default consider only Python >=3.10 since actions/setup-python supports only python<3.10 and mac-silicon
         # Other Python versions are added below as matrix entries
         include: # Customize cibuildwheel python version to build
-          - python-version: "3.10"
-            cibw_build: "cp310-*"
-          - python-version: "3.11"
-            cibw_build: "cp311-*"
-          - python-version: "3.12"
-            cibw_build: "cp312-*"
+          - python-version: "3.13"
+            cibw_build: "cp313-*"
           # Add matrix entries: Python ["3.8", "3.9"] to [macos-13, ubuntu-latest]
           - os: ubuntu-22.04
-            python-version: "3.8"
-            cibw_build: "cp38-*"
-          - os: ubuntu-22.04
-            python-version: "3.9"
-            cibw_build: "cp39-*"
-          - os: macos-13
-            python-version: "3.8"
-            cibw_build: "cp38-*"
-          - os: macos-13
-            python-version: "3.9"
-            cibw_build: "cp39-*"
+            python-version: "3.13"
+            cibw_build: "cp313-*"
 
     steps:
       - name: Checkout repo
@@ -122,7 +109,7 @@ jobs:
       - name: Upgrade pip and python packages
         run: |
           python -m pip install --upgrade pip
-          python -m pip install cibuildwheel==2.17.0
+          python -m pip install cibuildwheel==2.20.0
       - name: Install ffmpeg dependency lib
         if: ${{ (matrix.os == 'macos-14') || (matrix.os == 'macos-13') || (matrix.os == 'ubuntu-22.04') }}
         shell: bash
